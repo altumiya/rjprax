@@ -781,5 +781,281 @@
 // <h1>{username}</h1>
 
 // Output: Altaf
-
 // Because curly braces tell JSX to evaluate JavaScript.
+
+// 23. JSX RULES
+
+// 1. Return one enclosing element.
+// 2. Use className instead of class.
+
+// Example:
+// <div className="container"></div>
+
+// WHY?
+// class is a JavaScript reserved word.
+
+// 3. Use camelCase for most JSX event attributes.
+// Example:
+
+// onClick
+// onChange
+// onMouseEnter
+
+// 4. Close all tags.
+// Correct:
+// <img src="image.jpg" />
+// <input type="text" />
+
+// 5. Use {} to insert JavaScript expressions.
+
+// 6. Use JavaScript expressions rather than statements directly inside JSX.
+
+// 7. Use htmlFor instead of for in label elements.
+
+// Example:
+// <label htmlFor="email">Email</label>
+
+// 24. WHAT IS DOM?
+
+// DOM = Document Object Model.
+
+// Browser converts HTML into a tree-like structure.
+
+// Example HTML:
+
+// <body>
+//   <h1>Hello</h1>
+//   <p>Welcome</p>
+// </body>
+
+// Browser creates a DOM tree.
+// JavaScript can access and modify this DOM.
+
+// Example:
+// document.querySelector("h1").innerText = "Hello React";
+
+// This manually changes the DOM.
+
+// React provides a declarative way to describe UI.
+// Instead of manually changing DOM elements, we describe what the UI should look like.
+// React then manages the necessary DOM updates.
+
+// IMPORTANT:
+// React does NOT eliminate the DOM.React works with the browser DOM through ReactDOM.
+// React also does not simply recreate the entire DOM whenever something changes.
+
+// 25. WHAT IS REACT RECONCILIATION?
+
+// Imagine:
+
+// Initially:
+
+// <h1>Hello</h1>
+// <p>Welcome</p>
+
+// Later, only the heading changes:
+
+// <h1>Hi</h1>
+// <p>Welcome</p>
+
+// React compares the previous rendered result with the new rendered result.
+
+// It determines which updates are necessary.
+// This process is called reconciliation.
+// React updates the relevant DOM nodes.
+
+// IMPORTANT:
+
+// React uses a rendering and reconciliation process.It does not guarantee that every update changes only one DOM node.
+
+// 26. REACT EVENT HANDLING
+
+// Events are actions performed by users.
+
+// Examples:
+
+// - Click
+// - Typing
+// - Mouse movement
+// - Form submission
+// - Key press
+
+// In normal JavaScript:
+// const button = document.querySelector("button");
+
+// button.addEventListener("click", function() {
+//   alert("Button clicked");
+// });
+
+// In React:
+// function App() {
+//   function handleClick() {
+//     alert("Button clicked");
+//   }
+//   return (
+//     <button onClick={handleClick}>
+//       Click Me
+//     </button>
+//   );
+// }
+
+// IMPORTANT DIFFERENCE:
+
+// JavaScript:
+// addEventListener("click", function() {})
+
+// React:
+// onClick={handleClick}
+
+// React uses event props such as onClick.React event names use camelCase.
+
+// 27. WHY onClick AND NOT onclick?
+
+// Normal HTML:
+// <button onclick="myFunction()">Click</button>
+
+// React JSX:
+// <button onClick={myFunction}>Click</button>
+
+// React uses camelCase event names.
+// onClick = React event handler.
+
+// 28. WHY DO WE WRITE onClick={handleClick}?
+
+// Example:
+// function handleClick() {
+//   alert("Hello");
+// }
+// <button onClick={handleClick}>Click</button>
+
+// IMPORTANT:
+// handleClick = Function reference.
+
+// We are giving React the function to execute when the click happens.
+// React calls it when the user clicks.
+
+// 29. DIFFERENCE BETWEEN handleClick AND handleClick()
+
+// CORRECT:
+// <button onClick={handleClick}>Click</button>
+
+// We pass the function reference.
+// React executes it after the click.
+
+// WRONG:
+
+// <button onClick={handleClick()}>Click</button>
+
+// Here, the function executes immediately while React is rendering the component.
+// Its return value is passed to onClick.
+// This is generally not what we want.
+
+// REMEMBER:
+// handleClick = Give the function.
+// handleClick() = Execute the function.
+
+
+// 30. WHY USE ARROW FUNCTIONS IN onClick?
+
+// Sometimes we want to pass arguments to a function.
+
+// Example:
+// function greet(name) {
+//   alert("Hello " + name);
+// }
+
+// We cannot simply write:
+// <button onClick={greet("Altaf")}>Click</button>
+
+// Because this executes immediately.
+
+// SOLUTION:
+// <button onClick={() => greet("Altaf")}>
+//   Click
+// </button>
+
+// WHY?
+// () => greet("Altaf")
+
+// This creates a new function.React receives that function.
+// When the user clicks, the arrow function executes greet("Altaf").
+
+// 31. NORMAL FUNCTION VS ARROW FUNCTION
+
+// NORMAL FUNCTION:
+// function greet() {
+//   alert("Hello");
+// }
+
+// ARROW FUNCTION:
+// const greet = () => {
+//   alert("Hello");
+// };
+
+// Both can be used as React event handlers.
+// Example:
+// <button onClick={greet}>Click</button>
+
+// IMPORTANT:
+
+// Arrow functions do not have their own `this`.
+// Normal functions have their own `this` depending on how they are called.
+
+// React function components are commonly written using normal or arrow functions.
+
+// 32. EVENT OBJECT IN REACT
+
+// React automatically passes an event object to the event handler when the event occurs.
+
+// Example:
+// function handleClick(event) {
+//   console.log(event);
+// }
+
+// return <button onClick={handleClick}>Click</button>;
+
+// The event object provides information about the event.
+
+// Example:
+// function handleClick(event) {
+//   console.log(event.target);
+// }
+
+// event.target = Actual element that triggered the event.
+
+// Example:
+// function handleClick(event) {
+//   console.log(event.type);
+// }
+
+// Output: click
+
+// Example:
+// function handleClick(event) {
+//   console.log(event.currentTarget);
+// }
+
+// event.currentTarget = Element whose event handler is currently executing.
+
+// IMPORTANT:
+// React uses a cross-browser event system.
+// Modern React events are no longer pooled.
+
+// 33. PASSING ARGUMENTS AND EVENT OBJECT TOGETHER
+
+// Example:
+// function handleClick(name, event) {
+//   console.log(name);
+//   console.log(event.target);
+// }
+
+// return (
+//   <button onClick={(event) => handleClick("Altaf", event)}>
+//     Click
+//   </button>
+// );
+
+// WHY?
+
+// React automatically passes the event object to the function it invokes.
+// But when we create our own arrow function,we decide what arguments to pass.
