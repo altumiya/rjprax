@@ -423,8 +423,8 @@ setItems(items.map((item) =>
 // Re-render does not mean the entire page reloads.
 
 14. REACT HOOKS
-
 // Hooks are special React functions.
+// Hooks allow functions to have access to state and other React features without using classes.
 // They let functional components use React features.
 
 // IMPORTANT HOOKS:
