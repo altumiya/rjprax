@@ -315,3 +315,471 @@
 
 // .gitignore:
 // - Tells Git which files/folders should not be tracked.
+
+// 12. WHICH FILE EXECUTES FIRST?
+
+// Understand the application flow:
+
+// STEP 1:
+// Browser loads index.html.
+
+// STEP 2:
+// index.html contains:
+
+// <div id="root"></div>
+
+// STEP 3:
+// index.html loads main.jsx through a script.
+
+// STEP 4:
+// main.jsx imports React and ReactDOM.
+
+// STEP 5:
+// main.jsx renders the App component inside root.
+
+// STEP 6:
+// App.jsx returns JSX.
+
+// STEP 7:
+// React displays the UI in the browser.
+
+// FLOW:
+
+// index.html
+//      |
+//      v
+// main.jsx
+//      |
+//      v
+// App.jsx
+//      |
+//      v
+// Other components
+//      |
+//      v
+// Browser UI
+
+// 13. REACT VS REACTDOM
+
+// REACT:
+// Provides the functionality to create React elements and components.
+
+// REACTDOM:
+// Connects React with the browser DOM.
+
+// In simple words:
+// React = Describes what UI we want.
+// ReactDOM = Displays that UI in the browser.
+
+// Example:
+// import React from "react";
+// import ReactDOM from "react-dom/client";
+
+// 14. UNDERSTANDING main.jsx
+
+// Example main.jsx:
+// import React from "react";
+// import ReactDOM from "react-dom/client";
+// import App from "./App.jsx";
+// import "./index.css";
+
+// ReactDOM.createRoot(document.getElementById("root")).render(
+//   <React.StrictMode>
+//     <App />
+//   </React.StrictMode>
+// );
+
+// EXPLANATION:
+
+// import React:
+// Imports React functionality.
+
+// import ReactDOM:
+// Imports ReactDOM functionality.
+
+// import App:
+// Imports our main App component.
+
+// import "./index.css":
+// Loads global CSS.
+
+// document.getElementById("root"):
+// Finds the root div inside index.html.
+
+// ReactDOM.createRoot():
+// Creates a React root connected to that HTML element.
+
+// .render():
+// Displays React elements inside the root.
+
+// <App />:
+// Displays our App component.
+
+// <React.StrictMode>:
+// Helps identify potential problems during development.
+
+// IMPORTANT:
+// StrictMode can cause certain functions and effects to run more than once in development.
+// This does not mean production behaves the same way.
+
+// 15. WHAT IS A COMPONENT?
+
+// A component is a reusable piece of UI.
+
+// Example:
+// Navbar component
+// Footer component
+// Login component
+// Product component
+
+// Think of components like LEGO blocks.
+
+// We create small blocks and combine them to build a complete website.
+
+// A React component is usually a JavaScript function that returns JSX.
+
+// Example:
+
+// function Welcome() {
+//   return <h1>Hello World</h1>;
+// }
+
+// This is a React component.
+
+// IMPORTANT RULES:
+// 1. Component names must start with an uppercase letter.
+// 2. Components return JSX or another valid React renderable value.
+// 3. Components should be reusable.
+// 4. Components should normally be written as pure functions.
+// 5. Never call a component like a normal function
+//    when you intend to render it.
+
+// Correct:
+
+// <Welcome />
+
+// Not recommended:
+
+// Welcome()
+
+// 16. COMPONENT VS NORMAL FUNCTION
+
+// NORMAL FUNCTION:
+
+// function add(a, b) {
+//   return a + b;
+// }
+
+// Calling:
+// add(10, 20);
+// Result: 30
+
+// REACT COMPONENT:
+// function Welcome() {
+//   return <h1>Welcome</h1>;
+// }
+
+// Rendering:
+// <Welcome />
+// Result: Displays Welcome on the screen.
+
+// DIFFERENCE:
+// Normal function:
+// Performs a task and returns a value.
+
+// React component:
+// Describes a part of the UI and returns JSX or another valid renderable value.
+
+// IMPORTANT:
+// Technically, a React component is also a JavaScript function.
+// The difference is how React uses it.
+
+// 17. HOW TO CREATE A NEW COMPONENT FILE?
+
+// Inside src, create a folder:
+
+// components/
+
+// Inside components, create:
+
+// Header.jsx
+
+// Write:
+// function Header() {
+//   return <h1>My Website</h1>;
+// }
+
+// export default Header;
+
+// Now open App.jsx and import it:
+
+// import Header from "./components/Header";
+
+// function App() {
+//   return (
+//     <div>
+//       <Header />
+//     </div>
+//   );
+// }
+
+// export default App;
+
+// IMPORTANT:
+// One component can be used in multiple places.
+
+// Example:
+// <Header />
+// <Header />
+// <Header />
+
+// React renders the component wherever it is used.
+
+// 18. WHY JSX?
+
+// JSX = JavaScript XML.
+
+// JSX allows us to write HTML-like syntax inside JavaScript.
+
+// Without JSX:
+
+// React.createElement(
+//   "h1",
+//   null,
+//   "Hello World"
+// );
+
+// With JSX:
+
+// <h1>Hello World</h1>
+
+// JSX is easier to read and write.
+
+// IMPORTANT:
+
+// JSX is NOT HTML.It looks like HTML but follows JSX rules.
+
+// Vite uses tools to transform JSX into JavaScript that React can understand.
+
+// 19. WHY DO WE WRITE CODE INSIDE A DIV?
+
+// Example:
+
+// function App() {
+//   return (
+//     <div>
+//       <h1>Hello</h1>
+//       <p>Welcome</p>
+//     </div>
+//   );
+// }
+
+// WHY?
+
+// A React component must return one enclosing JSX element.
+// Here, div is the parent element.
+
+// WRONG:
+
+// return (
+//   <h1>Hello</h1>
+//   <p>Welcome</p>
+// );
+
+// Because there are two adjacent JSX elements.
+
+// SOLUTION 1: Use div.
+
+// return (
+//   <div>
+//     <h1>Hello</h1>
+//     <p>Welcome</p>
+//   </div>
+// );
+
+// SOLUTION 2: Use Fragment.
+
+// return (
+//   <>
+//     <h1>Hello</h1>
+//     <p>Welcome</p>
+//   </>
+// );
+
+// Fragment allows multiple elements without adding an unnecessary HTML element.
+
+// IMPORTANT:
+// You don't always need a div.You need one enclosing JSX element.
+
+// 20. IMPORT AND EXPORT
+
+// Import and export allow us to share code between different JavaScript files.
+
+// EXPORT = Send something from a file.
+// IMPORT = Receive something in another file.
+
+
+// DEFAULT EXPORT
+
+// Header.jsx:
+
+// function Header() {
+//   return <h1>Header</h1>;
+// }
+
+// export default Header;
+
+// App.jsx:
+
+// import Header from "./Header";
+
+// IMPORTANT:
+
+// - One default export per module.
+// - Import does not require curly braces.
+// - You can choose the local import name.
+
+// Example:
+
+// import MyHeader from "./Header";
+
+// This works because Header is the default export.
+
+// ----------------------
+// NAMED EXPORT
+// ----------------------
+
+// Header.jsx:
+
+// export function Header() {
+//   return <h1>Header</h1>;
+// }
+
+// export function Footer() {
+//   return <h1>Footer</h1>;
+// }
+
+// App.jsx:
+
+// import { Header, Footer } from "./Header";
+
+// IMPORTANT:
+
+// - Named exports use curly braces when importing.
+// - Imported names must match exported names.
+// - You can have multiple named exports.
+
+// You can rename a named import:
+
+// import { Header as MyHeader } from "./Header";
+
+// DIFFERENCE:
+
+// Default export:
+// import Header from "./Header";
+
+// Named export:
+// import { Header } from "./Header";
+
+// 21. WHY DO WE USE {} IN REACT?
+
+// Curly braces have different meanings in React.
+// Let's understand them separately.
+
+
+// USE 1: IMPORTING NAMED EXPORTS
+// import { Header } from "./Header";
+// Here, braces identify a named import.
+
+// USE 2: JAVASCRIPT INSIDE JSX
+// function App() {
+//   const name = "Altaf";
+//   return <h1>Hello {name}</h1>;
+// }
+
+// Output:
+// Hello Altaf
+
+// WHY?
+// JSX allows us to insert JavaScript expressions inside curly braces.
+
+// USE 3: JAVASCRIPT EXPRESSIONS
+// const age = 30;
+// return <h1>{age}</h1>;
+
+// Output: 30
+
+// USE 4: CALCULATIONS
+// return <h1>{10 + 20}</h1>;
+
+// Output: 30
+
+
+// USE 5: FUNCTION CALLS
+// function greet() {
+//   return "Hello";
+// }
+// return <h1>{greet()}</h1>;
+
+// Output: Hello
+
+
+// USE 6: CONDITIONAL EXPRESSIONS
+// const isLoggedIn = true;
+// return <h1>{isLoggedIn ? "Welcome" : "Login"}</h1>;
+
+// Output: Welcome
+
+
+// USE 7: OBJECT STYLE
+// const styles = {
+//   color: "red",
+//   backgroundColor: "black"
+// };
+// return <h1 style={styles}>Hello</h1>;
+
+// IMPORTANT:
+// JavaScript expressions can be used inside JSX braces.
+
+// You cannot directly write statements such as if, for or const inside JSX braces.
+
+// Use expressions like:
+// - Ternary operator
+// - Array.map()
+// - Function calls
+// - Calculations
+// - Variables
+
+// 22. ACCESSING VARIABLES INSIDE JSX
+
+// Example:
+
+// function App() {
+//   const username = "Altaf";
+//   const age = 30;
+//   const city = "Mumbai";
+
+//   return (
+//     <div>
+//       <h1>{username}</h1>
+//       <h2>{age}</h2>
+//       <p>{city}</p>
+//     </div>
+//   );
+
+// }
+
+// IMPORTANT:
+// Variables declared inside the component can be accessed inside its JSX.
+
+// Without {}:
+// <h1>username</h1>
+
+// Output: username
+
+// With {}:
+// <h1>{username}</h1>
+
+// Output: Altaf
+
+// Because curly braces tell JSX to evaluate JavaScript.
