@@ -322,37 +322,23 @@ function PreviousValue() {
     );
 }
 
-// ==========================================
 // 10. IMPORTANT RULES OF useRef
-// ==========================================
 
 // 1. Import useRef from React.
-
 //    import { useRef } from "react";
 
 // 2. Always call useRef at the top level of a component.
-
 // 3. Initial value is usually null when referencing HTML elements.
-
 //    const inputRef = useRef(null);
 
 // 4. Use ref={inputRef} to connect it to an HTML element.
-
 // 5. Use inputRef.current to access that element.
-
 // 6. Changing .current does NOT cause a re-render.
-
 // 7. useRef keeps its value between renders.
-
 // 8. Do not call hooks inside loops, conditions or nested functions.
-
 // 9. Avoid changing DOM elements directly when normal React state can handle the same task.
-
 // 10. Do not use ref.current as a replacement for state when the UI needs to update.
-
-// ==========================================
 // 11. useState vs useRef
-// ==========================================
 
 // useState:
 // - Stores data.
@@ -375,3 +361,47 @@ function PreviousValue() {
 // <input ref={inputRef} />
 //
 // inputRef.current.focus();
+
+// WHY IS useRef LESS FREQUENTLY USED?
+// useRef is less frequently used because most React applications need to update UI, which is handled by useState.
+// useRef is mainly needed for specific situations.
+
+// WHEN TO USE WHICH HOOK?
+
+// useState:
+// - Update UI.
+// - Counters, forms, toggles, input values.
+
+// useEffect:
+// - Perform side effects after rendering.
+// - API calls, timers, event listeners.
+
+// useRef:
+// - Access HTML elements directly.
+// - Focus input fields.
+// - Scroll to elements.
+// - Access video/audio elements.
+// - Store timer IDs.
+// - Store previous values.
+// - Store values without causing re-render.
+
+// WHY NOT USE useRef EVERYWHERE?
+
+// Example:
+
+const count = useRef(0);
+count.current++;
+
+// Value changes, but UI does NOT update.
+
+// Compare with useState:
+
+const [count, setCount] = useState(0);
+setCount(count + 1);
+
+// Value changes AND React updates the UI.
+
+// IMPORTANT DIFFERENCE
+// useState = Changes data + updates UI.
+// useEffect = Performs side effects after rendering.
+// useRef = Stores data without re-rendering or accesses DOM elements.
