@@ -242,7 +242,7 @@ HOW IT WORKS:
 // Child calls sendMessage("Hello Parent!").
 // Parent's function receives the message.
 
-// This is called CHILD-TO-PARENT COMMUNICATION using a callback function.
+// This is called CHILD-TO-PARENT COMMUNICATION or "CALLBACK COMMUNICATION" using a callback function.
 
 8. PASSING STYLES THROUGH PROPS
 
