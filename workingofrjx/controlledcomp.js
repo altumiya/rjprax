@@ -322,3 +322,150 @@ function App() {
     </div>
   );
 }
+// 10. ARRAYS IN JSX
+// We can store multiple values inside an array.
+
+const fruits = ["Apple", "Banana", "Mango", "Orange"];
+
+// map() loops through an array.It returns JSX for every array item.
+
+// Syntax:
+// array.map((item) => (
+//   <p>{item}</p>
+// ));
+
+// 11. REUSABLE COMPONENT + ARRAY LOOPING
+
+// Instead of writing the same JSX repeatedly, create one component and reuse it.
+// Props send data from parent to child.
+
+function FruitList({ items }) {
+
+  return (
+
+    <div>
+
+      <h2>Fruit List</h2>
+
+      {items.map((fruit, index) => (
+
+        // key helps React identify each list item.
+        // Use a unique ID as key when available.
+
+        <p key={index}>
+          {fruit}
+        </p>
+
+      ))}
+
+    </div>
+
+  );
+}
+
+// 12. NESTED ARRAY LOOPING
+// Array inside another array/object.
+// Use map() inside another map().
+
+// Example data:
+
+const categories = [
+  {
+    id: 1,
+    name: "Fruits",
+    items: ["Apple", "Mango", "Banana"]
+  },
+
+  {
+    id: 2,
+    name: "Vegetables",
+    items: ["Potato", "Tomato", "Onion"]
+  }
+];
+
+function CategoryList() {
+
+  return (
+
+    <div>
+
+      <h2>Categories</h2>
+
+      {categories.map((category) => (
+
+        <div key={category.id}>
+
+          <h3>{category.name}</h3>
+
+          {category.items.map((item, index) => (
+
+            <p key={index}>
+              {item}
+            </p>
+
+          ))}
+
+        </div>
+
+      ))}
+
+    </div>
+
+  );
+}
+
+// 13. REUSABLE BUTTON COMPONENT
+
+// One button component. Change its text and behaviour using props.
+
+function CustomButton({ text, onClick }) {
+
+  return (
+
+    <button onClick={onClick}>
+      {text}
+    </button>
+
+  );
+
+}
+
+// 14. CONNECTING COMPONENTS
+
+// Parent component can use multiple child components. Parent sends data through props.
+
+// Example:
+function Example() {
+
+  return (
+
+    <div>
+
+      <h1>Reusable Components</h1>
+
+      {/* Sending array through props. */}
+
+      <FruitList items={fruits} />
+
+      {/* Calling nested looping component. */}
+
+      <CategoryList />
+
+      {/* Sending text and click function through props. */}
+
+      <CustomButton
+        text="Click Me"
+        onClick={() => alert("Button Clicked")}
+      />
+
+    </div>
+
+  );
+
+}
+
+// 15. EXPORT
+// App is the main form component.
+// Example is a separate component demonstration.
+// Use App as the default component.
+export default App;
