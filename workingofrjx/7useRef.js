@@ -405,3 +405,212 @@ setCount(count + 1);
 // useState = Changes data + updates UI.
 // useEffect = Performs side effects after rendering.
 // useRef = Stores data without re-rendering or accesses DOM elements.
+
+// 1. WHAT IS forwardRef?
+
+// forwardRef allows a parent component to pass its ref to an HTML element inside a child component.
+
+// Normally, a parent cannot directly access a child component's internal HTML elements using a normal ref.
+
+// forwardRef allows this connection.
+
+// Example:
+// Parent -> passes ref -> Child -> connects ref to input.
+
+// 2. BASIC SYNTAX
+
+// const Child = forwardRef((props, ref) => {
+//     return <input ref={ref} />;
+// });
+
+// Parent:
+// const inputRef = useRef(null);
+//
+// <Child ref={inputRef} />
+
+// 3. COMPLETE EXAMPLE
+
+const MyInput = forwardRef((props, ref) => {
+
+    return (
+
+        <input
+            ref={ref}
+            type="text"
+            placeholder="Enter your name"
+        />
+
+    );
+
+});
+
+function Parent() {
+
+    const inputRef = useRef(null);
+
+    const handleFocus = () => {
+
+        // Parent directly accesses child's input.
+
+        inputRef.current.focus();
+
+    };
+
+    return (
+        <div>
+
+            <MyInput ref={inputRef} />
+
+            <button onClick={handleFocus}>
+                Focus Child Input
+            </button>
+
+        </div>
+    );
+}
+
+// 4. PASSING PROPS + REF TO CHILD
+
+// forwardRef receives two arguments:
+// 1. props
+// 2. ref
+
+const CustomInput = forwardRef((props, ref) => {
+
+    return (
+
+        <input
+            ref={ref}
+            type={props.type || "text"}
+            placeholder={props.placeholder}
+        />
+
+    );
+
+});
+
+function App() {
+
+    const emailRef = useRef(null);
+
+    return (
+        <div>
+
+            <CustomInput
+                ref={emailRef}
+                type="email"
+                placeholder="Enter email"
+            />
+
+            <button onClick={() => emailRef.current.focus()}>
+                Focus Email
+            </button>
+
+        </div>
+    );
+}
+
+// 5. MULTIPLE METHODS USING useImperativeHandle
+
+// Sometimes we don't want the parent to access the entire DOM element.
+
+// We can expose only specific methods using useImperativeHandle.
+
+import { useImperativeHandle } from "react";
+
+const ChildInput = forwardRef((props, ref) => {
+
+    const inputRef = useRef(null);
+
+    useImperativeHandle(ref, () => ({
+
+        focus: () => inputRef.current.focus(),
+
+        clear: () => inputRef.current.value = "",
+
+    }));
+
+    return <input ref={inputRef} placeholder="Enter name" />;
+
+});
+
+function ParentComponent() {
+
+    const childRef = useRef(null);
+
+    return (
+        <div>
+
+            <ChildInput ref={childRef} />
+
+            <button onClick={() => childRef.current.focus()}>
+                Focus
+            </button>
+
+            <button onClick={() => childRef.current.clear()}>
+                Clear
+            </button>
+
+        </div>
+    );
+}
+
+// Parent can only access the methods exposed by useImperativeHandle, not the actual input element.
+
+// 6. IMPORTANT RULES
+
+// 1. forwardRef connects parent refs to child elements.
+
+// 2. It receives props and ref as arguments.
+
+// 3. Attach the received ref to the required HTML element.
+
+// 4. useRef creates the ref in the parent.
+
+// 5. forwardRef does not cause re-render when .current changes.
+
+// 6. useImperativeHandle controls what the parent can access.
+
+// 7. Don't use refs unnecessarily; prefer props and state.
+
+// ==========================================
+// 7. forwardRef vs useRef vs useImperativeHandle
+// ==========================================
+
+// useRef:
+// Creates and stores a ref.
+
+// forwardRef:
+// Passes a parent's ref into a child component.
+
+// useImperativeHandle:
+// Controls which values or methods the child exposes.
+
+// 8. IMPORTANT REACT 19 UPDATE
+
+// React 18 and earlier:
+// forwardRef is used to receive refs in function components.
+
+// React 19:
+// ref can be passed directly as a prop.
+
+// Example:
+
+function MyInput19({ ref, placeholder }) {
+
+    return (
+        <input
+            ref={ref}
+            placeholder={placeholder}
+        />
+    );
+
+}
+
+// Parent:
+// const inputRef = useRef(null);
+//
+// <MyInput19 ref={inputRef} placeholder="Enter name" />
+
+// React 19 no longer requires forwardRef for this.
+// forwardRef is still commonly seen in older React code and libraries supporting earlier React versions.
