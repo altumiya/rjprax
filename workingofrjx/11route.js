@@ -455,3 +455,417 @@ Think:
 /dashboard          -> DashboardHome
 /dashboard/profile  -> Profile
 /dashboard/settings -> Settings
+
+10. DYNAMIC ROUTES
+
+Dynamic routes are used when URL values can change.
+
+Example:
+
+/users/1
+/users/2
+/users/100
+
+Instead of creating 100 routes:
+
+<Route path="/users/1" element={<User />} />
+
+<Route path="/users/2" element={<User />} />
+
+Use:
+
+<Route path="/users/:id" element={<User />} />
+
+EXPLANATION:
+
+:id is a dynamic URL parameter.
+
+To access it:
+
+import { useParams } from "react-router";
+
+function User() {
+
+  const { id } = useParams();
+
+  return <h1>User ID: {id}</h1>;
+
+}
+
+RESULT:
+
+/users/10
+
+id = "10"
+
+IMPORTANT:
+
+- Dynamic parameters start with :
+- useParams() reads URL parameters.
+- URL parameters are strings.
+- Convert them to numbers when required.
+
+Example:
+
+const userId = Number(id);
+
+11. MULTIPLE DYNAMIC PARAMETERS
+
+Example URL:
+
+/users/10/posts/50
+
+Route:
+
+<Route
+  path="/users/:userId/posts/:postId"
+  element={<Post />}
+/>
+
+Component:
+
+function Post() {
+
+  const { userId, postId } = useParams();
+
+  return (
+
+    <>
+      <h1>User: {userId}</h1>
+      <h1>Post: {postId}</h1>
+    </>
+
+  );
+
+}
+
+RESULT:
+
+userId = "10"
+postId = "50"
+
+12. OPTIONAL SEGMENTS
+
+Optional segments mean a URL part is not compulsory.
+
+Use ? after a route segment.
+
+Example:
+
+<Route
+  path="/products/:category?"
+  element={<Products />}
+/>
+
+BOTH URLS CAN MATCH:
+
+/products
+/products/electronics
+
+EXPLANATION:
+
+:category?
+- category is optional.
+- If provided, it is available through useParams().
+- If not provided, its value is undefined.
+
+Example:
+
+const { category } = useParams();
+
+if (category) {
+  console.log(category);
+} else {
+  console.log("All products");
+}
+
+OPTIONAL STATIC SEGMENT:
+
+<Route
+  path="/:lang?/about"
+  element={<About />}
+/>
+
+Matches:
+
+/about
+/en/about
+/hi/about
+
+IMPORTANT:
+
+- ? makes a segment optional.
+- Optional segments are supported in React Router v6.5+.
+- Be careful with ambiguous route patterns.
+
+13. PREFIX ROUTES
+
+A prefix means multiple routes share a common URL beginning.
+
+Example:
+
+/admin/dashboard
+/admin/users
+/admin/settings
+
+A common way to create this is nested routing:
+
+<Route path="/admin" element={<AdminLayout />}>
+
+  <Route path="dashboard" element={<Dashboard />} />
+
+  <Route path="users" element={<Users />} />
+
+  <Route path="settings" element={<Settings />} />
+
+</Route>
+
+RESULT:
+
+/admin/dashboard
+/admin/users
+/admin/settings
+
+All routes share /admin.
+
+IMPORTANT:
+
+React Router v7 also provides a prefix() helper in its route configuration API.
+
+Example (route configuration API):
+
+import { route, prefix } from "@react-router/dev/routes";
+
+export default [
+
+  ...prefix("admin", [
+    route("dashboard", "./routes/dashboard.jsx"),
+    route("users", "./routes/users.jsx"),
+    route("settings", "./routes/settings.jsx")
+  ])
+
+];
+
+EXPLANATION:
+
+- prefix() adds a common URL prefix.
+- It does not create a layout component.
+- Nested routes and prefix() solve related but
+  different problems.
+
+NOTE:
+- prefix() belongs to the framework route configuration API.
+- It is not a replacement for nested <Route> components.
+
+14. WILDCARD / CATCH-ALL ROUTES
+
+Wildcard routes match remaining URL segments.
+
+Use *
+
+Example:
+
+<Route path="*" element={<NotFound />} />
+
+EXPLANATION:
+
+If no other route matches, NotFound appears.
+
+Example:
+
+/unknown-page
+/anything/else
+
+Both can display NotFound.
+
+IMPORTANT:
+
+- Useful for 404 pages.
+- Put catch-all routes after normal routes for readability.
+
+15. NAVIGATE PROGRAMMATICALLY
+
+Sometimes we want to navigate using JavaScript instead of clicking a Link.
+
+Use useNavigate().
+
+import { useNavigate } from "react-router";
+
+function Login() {
+
+  const navigate = useNavigate();
+
+  function loginUser() {
+
+    // Perform login logic.
+
+    navigate("/dashboard");
+
+  }
+
+  return (
+
+    <button onClick={loginUser}>
+      Login
+    </button>
+
+  );
+
+}
+
+EXPLANATION:
+
+navigate("/dashboard"):
+- Moves the user to the dashboard.
+
+GO BACK:
+
+navigate(-1);
+
+GO FORWARD:
+
+navigate(1);
+
+REPLACE HISTORY:
+
+navigate("/login", { replace: true });
+
+- replace: true replaces the current history entry.
+- Useful after successful login or redirects.
+
+IMPORTANT:
+
+- Link = Navigation through UI.
+- NavLink = UI navigation with active state.
+- useNavigate = Navigation through JavaScript.
+
+16. REDIRECT USING Navigate
+
+Navigate is a component used to redirect users.
+
+import { Navigate } from "react-router";
+
+<Route
+  path="/old-page"
+  element={<Navigate to="/new-page" replace />}
+/>
+
+EXPLANATION:
+
+When the user visits /old-page,
+they are redirected to /new-page.
+
+CONDITIONAL REDIRECT:
+
+function ProtectedRoute() {
+
+  const isLoggedIn = false;
+
+  return isLoggedIn
+    ? <Dashboard />
+    : <Navigate to="/login" replace />;
+
+}
+
+IMPORTANT:
+
+- Navigate is a component.
+- useNavigate is a hook.
+- Both can perform navigation.
+- Real authentication must be checked securely on the backend as well.
+
+17. useLocation HOOK
+
+useLocation gives information about the current URL.
+
+import { useLocation } from "react-router";
+
+function Page() {
+
+  const location = useLocation();
+
+  console.log(location.pathname);
+  console.log(location.search);
+  console.log(location.hash);
+  console.log(location.state);
+
+  return <h1>Current Page</h1>;
+
+}
+
+EXAMPLE:
+
+URL:
+
+/products?category=shoes#details
+
+pathname = "/products"
+search = "?category=shoes"
+hash = "#details"
+
+EXPLANATION:
+
+- pathname = URL path.
+- search = query string.
+- hash = URL hash.
+- state = navigation state, if provided.
+
+Useful when we need to know which page is currently open.
+
+18. QUERY PARAMETERS
+
+Query parameters are values after ? in the URL.
+
+Example:
+
+/products?category=shoes&page=2
+
+Use useSearchParams().
+
+import { useSearchParams } from "react-router";
+
+function Products() {
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const category = searchParams.get("category");
+
+  const page = searchParams.get("page");
+
+  return (
+
+    <>
+      <h1>{category}</h1>
+
+      <button
+        onClick={() => setSearchParams({ page: "3" })}
+      >
+        Next Page
+      </button>
+    </>
+
+  );
+
+}
+
+EXPLANATION:
+
+get():
+- Reads a query parameter.
+
+setSearchParams():
+- Updates query parameters.
+
+IMPORTANT:
+
+Dynamic parameter:
+
+/products/:id
+
+Query parameter:
+
+/products?page=2
+
+Difference:
+- Dynamic parameter identifies a resource or route.
+- Query parameter usually controls filtering, sorting, searching or pagination.
