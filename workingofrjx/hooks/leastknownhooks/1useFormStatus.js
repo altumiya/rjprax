@@ -1,70 +1,134 @@
-// useFormStatus HOOK IN REACT
+// useActionState + useFormStatus
 
-// WHAT IS useFormStatus?
-// useFormStatus is a React hook used to check the status of a form submission.
-// It tells us whether a form is currently submitting or not.
+// WHAT DO THEY DO?
 
-// WHY USE IT?
-// 1. Disable the submit button while submitting.
-// 2. Show "Submitting..." instead of "Submit".
-// 3. Prevent users from clicking the button repeatedly.
-// 4. Improve the form submission experience.
+// useActionState:
+// Manages the response returned after form submission.
+// Example: Success message or error message.
+
+// useFormStatus:
+// Checks whether the form is currently submitting.
+// Example: Show "Submitting..." and disable button.
 
 // IMPORT
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
-// BASIC SYNTAX
-const { pending } = useFormStatus();
+// STEP 1: FORM ACTION FUNCTION
 
-// pending = true  -> Form is submitting.
-// pending = false -> Form is not submitting.
+async function submitForm(previousState, formData) {
 
-// EXAMPLE: FORM SUBMISSION
+    const username = formData.get("username");
+    const email = formData.get("email");
 
-import { useFormStatus } from "react-dom";
+    // Simulate API request
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    if (!username || !email) {
+        return { message: "Please fill all fields!" };
+    }
+
+    return { message: "Form submitted successfully!" };
+}
+
+// STEP 2: SUBMIT BUTTON COMPONENT
 
 function SubmitButton() {
 
-    // Get the current form submission status
+    // Track the status of the parent form
     const { pending } = useFormStatus();
 
     return (
         <button type="submit" disabled={pending}>
+
             {pending ? "Submitting..." : "Submit"}
+
         </button>
     );
 }
 
+// IMPORTANT:
+// useFormStatus must be inside a child component of the form whose status we want to track.
+
+// STEP 3: MAIN FORM COMPONENT
+
 function MyForm() {
 
-    async function handleSubmit(formData) {
-
-        // Get input value
-        const name = formData.get("username");
-
-        // Simulate API request (2 seconds)
-        await new Promise(resolve => setTimeout(resolve, 2000));
-
-        console.log(name);
-    }
+    // Manage form action result
+    const [state, formAction, isPending] = useActionState(
+        submitForm,
+        { message: "" }
+    );
 
     return (
-        <form action={handleSubmit}>
+
+        <form action={formAction}>
 
             <input
                 type="text"
                 name="username"
-                placeholder="Enter name"
+                placeholder="Enter username"
                 required
             />
 
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter email"
+                required
+            />
+
+            {/* Child component tracks form submission */}
             <SubmitButton />
+
+            {/* Display action response */}
+            <p>{state.message}</p>
 
         </form>
     );
 }
 
 export default MyForm;
+
+// HOW BOTH HOOKS WORK TOGETHER
+
+// 1. User fills the form.
+
+// 2. User clicks Submit.
+
+// 3. useActionState calls submitForm.
+
+// 4. isPending becomes true while the action runs.
+
+// 5. useFormStatus also detects submission.Its pending becomes true.
+
+// 6. Submit button displays "Submitting..."and becomes disabled.
+
+// 7. Action function finishes and returns a message.
+
+// 8. useActionState updates state.
+
+// 9. Message appears on the screen.
+
+// 10. Both pending values become false.
+
+// DIFFERENCE
+
+// useActionState:
+// Manages the result of form submission.
+// Returns: state, formAction, isPending.
+
+// useFormStatus:
+// Tracks the parent form's submission status.
+// Returns: pending, data, method, action.
+
+// REMEMBER:
+
+// useActionState = What response did the form return?
+
+// useFormStatus = Is the form submitting right now?
+
+// Both can be used together for better form handling.
 
 // IMPORTANT RULES
 
