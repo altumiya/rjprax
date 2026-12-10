@@ -869,3 +869,551 @@ Query parameter:
 Difference:
 - Dynamic parameter identifies a resource or route.
 - Query parameter usually controls filtering, sorting, searching or pagination.
+
+19. ACTIVE CLASS IN HEADER
+
+Header.jsx
+
+import { NavLink } from "react-router";
+
+function Header() {
+
+  return (
+
+    <header>
+
+      <NavLink to="/">Home</NavLink>
+
+      <NavLink to="/about">About</NavLink>
+
+      <NavLink to="/products">Products</NavLink>
+
+      <NavLink to="/contact">Contact</NavLink>
+
+    </header>
+
+  );
+
+}
+
+CSS:
+
+header {
+  display: flex;
+  gap: 20px;
+}
+
+header a {
+  text-decoration: none;
+  color: black;
+}
+
+header a.active {
+  color: red;
+  font-weight: bold;
+}
+
+IMPORTANT:
+
+- NavLink automatically adds active class.
+- You can customize the class using className().
+- The root route "/" is specially handled to avoid matching every URL by default.
+
+EXACT MATCH:
+
+<NavLink to="/about" end>
+  About
+</NavLink>
+
+end:
+- Requires the URL to match the destination fully.
+- Useful when you don't want a parent link active on its nested routes.
+
+20. RELATIVE NAVIGATION
+
+Example:
+
+<Route path="/dashboard" element={<Dashboard />}>
+
+  <Route path="profile" element={<Profile />} />
+
+  <Route path="settings" element={<Settings />} />
+
+</Route>
+
+Inside Profile:
+
+<Link to="../settings">Settings</Link>
+
+EXPLANATION:
+
+- Relative navigation resolves against the current route hierarchy by default.
+- .. moves up one route level.
+- Absolute paths start with /.
+
+Example:
+
+<Link to="/dashboard/settings">
+  Settings
+</Link>
+
+IMPORTANT:
+
+Relative routing can also use relative="path" when you want URL-path-based resolution instead
+of route-hierarchy-based resolution.
+
+21. PROTECTED ROUTES
+
+Protected routes restrict access to certain pages.
+
+Example:
+
+function ProtectedRoute() {
+
+  const isLoggedIn = true;
+
+  return isLoggedIn
+    ? <Outlet />
+    : <Navigate to="/login" replace />;
+
+}
+
+Route setup:
+
+<Routes>
+
+  <Route path="/login" element={<Login />} />
+
+  <Route element={<ProtectedRoute />}>
+
+    <Route path="/dashboard" element={<Dashboard />} />
+
+    <Route path="/profile" element={<Profile />} />
+
+  </Route>
+
+</Routes>
+
+EXPLANATION:
+
+- If logged in, Outlet displays the child route.
+- Otherwise, Navigate redirects to login.
+- Multiple routes can share one protection component.
+
+IMPORTANT:
+This is frontend route protection only.
+Always verify authentication and authorization on the backend.
+
+22. LOADING DATA WITH ROUTER LOADERS
+
+React Router also supports data loading.
+
+A loader fetches data before rendering the route.
+
+import {
+  createBrowserRouter,
+  RouterProvider,
+  useLoaderData
+} from "react-router";
+
+async function userLoader({ params }) {
+
+  const response = await fetch(
+    `/api/users/${params.id}`
+  );
+
+  if (!response.ok) {
+    throw new Response("User not found", {
+      status: 404
+    });
+  }
+
+  return response.json();
+
+}
+
+function User() {
+
+  const user = useLoaderData();
+
+  return <h1>{user.name}</h1>;
+
+}
+
+const router = createBrowserRouter([
+
+  {
+    path: "/users/:id",
+    element: <User />,
+    loader: userLoader
+  }
+
+]);
+
+// Render using:
+
+<RouterProvider router={router} />
+
+EXPLANATION:
+
+- loader fetches data for a route.
+- params contains dynamic URL parameters.
+- useLoaderData reads the returned data.
+- RouterProvider provides the configured router.
+
+IMPORTANT:
+
+This is the Data Router approach.
+It is different from the basic BrowserRouter + Routes setup.
+Do not mix both approaches unnecessarily.
+
+23. ERROR ELEMENT
+
+We can display an error page when a route or loader encounters an error.
+
+const router = createBrowserRouter([
+
+  {
+    path: "/",
+    element: <Home />,
+    errorElement: <ErrorPage />
+  }
+
+]);
+
+EXPLANATION:
+
+- errorElement displays route errors.
+- Useful for handling loader errors and other route-level errors.
+- A 404 page and an error page can be different.
+
+24. ROUTER COMPONENTS AND HOOKS SUMMARY
+
+COMPONENTS:
+
+BrowserRouter:
+- Enables browser-based routing.
+
+Routes:
+- Contains route definitions.
+
+Route:
+- Defines a route.
+
+Link:
+- Navigates without full page reload.
+
+NavLink:
+- Link with active-state information.
+
+Outlet:
+- Displays nested child routes.
+
+Navigate:
+- Redirects to another route.
+
+RouterProvider:
+- Provides a configured data router.
+
+HOOKS:
+
+useNavigate():
+- Navigate programmatically.
+
+useParams():
+- Read dynamic URL parameters.
+
+useLocation():
+- Read current URL information.
+
+useSearchParams():
+- Read and update query parameters.
+
+useMatch():
+- Check whether the current URL matches a pattern.
+
+useNavigation():
+- Get navigation/loading state in Data Router.
+
+useLoaderData():
+- Read data returned by a route loader.
+
+useRouteError():
+- Read an error thrown by a route or loader.
+
+useOutlet():
+- Access the matched child element programmatically.
+
+25. IMPORTANT DIFFERENCES
+
+Link vs NavLink:
+
+Link:
+- Normal navigation.
+
+NavLink:
+- Navigation with active-state information.
+
+Navigate vs useNavigate:
+
+Navigate:
+- Component-based redirect.
+
+useNavigate:
+- Hook-based programmatic navigation.
+
+Nested Route vs Layout Route:
+
+Nested Route:
+- Parent-child route relationship.
+
+Layout Route:
+- Shares common UI between routes.
+- Can be path-based or pathless.
+
+Dynamic vs Optional Segment:
+
+/users/:id
+- id is required.
+
+/users/:id?
+- id is optional.
+
+Dynamic vs Query Parameter:
+
+/users/:id
+- URL path parameter.
+
+/users?page=2
+- Query parameter.
+
+Index Route vs Normal Route:
+
+index:
+- Default child route.
+- Has no separate path.
+
+Normal route:
+- Has its own path.
+
+BrowserRouter vs RouterProvider:
+
+BrowserRouter:
+- Commonly used with Routes and Route.
+
+RouterProvider:
+- Used with a configured router,especially Data Router features.
+
+26. COMPLETE PRACTICAL PROJECT STRUCTURE
+
+src/
+
+  components/
+
+    Header.jsx
+    Footer.jsx
+
+  layouts/
+
+    MainLayout.jsx
+    AdminLayout.jsx
+
+  pages/
+
+    Home.jsx
+    About.jsx
+    Contact.jsx
+    Products.jsx
+    ProductDetails.jsx
+    Dashboard.jsx
+    Profile.jsx
+    Settings.jsx
+    NotFound.jsx
+
+  App.jsx
+  main.jsx
+
+main.jsx:
+
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>
+);
+
+
+App.jsx:
+
+import { Routes, Route } from "react-router";
+
+import MainLayout from "./layouts/MainLayout";
+import AdminLayout from "./layouts/AdminLayout";
+
+import Home from "./pages/Home";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Products from "./pages/Products";
+import ProductDetails from "./pages/ProductDetails";
+import Dashboard from "./pages/Dashboard";
+import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
+import NotFound from "./pages/NotFound";
+*/
+
+function App() {
+
+  return (
+
+    <Routes>
+
+ {/* MAIN WEBSITE LAYOUT */}
+
+      <Route element={<MainLayout />}>
+
+        <Route index element={<Home />} />
+
+        <Route path="about" element={<About />} />
+
+        <Route path="contact" element={<Contact />} />
+
+        <Route path="products" element={<Products />} />
+
+        <Route
+          path="products/:id"
+          element={<ProductDetails />}
+        />
+
+      </Route>
+
+
+      {/* ADMIN WEBSITE LAYOUT */}
+
+      <Route path="/admin" element={<AdminLayout />}>
+
+        <Route index element={<Dashboard />} />
+
+        <Route path="profile" element={<Profile />} />
+
+        <Route path="settings" element={<Settings />} />
+
+      </Route>
+
+
+      {/* 404 PAGE */}
+
+      <Route path="*" element={<NotFound />} />
+
+    </Routes>
+
+)
+
+}
+
+export default App;
+
+
+MainLayout.jsx;
+
+import { Outlet } from "react-router";
+import Header from "../components/Header";
+import Footer from "../components/Footer";
+
+function MainLayout() {
+
+  return (
+
+    <>
+
+      <Header />
+
+      <main>
+        <Outlet />
+      </main>
+
+      <Footer />
+
+    </>
+
+  );
+
+}
+
+export default MainLayout;
+
+
+AdminLayout.jsx;
+
+import { Outlet } from "react-router";
+
+function AdminLayout() {
+
+  return (
+
+    <>
+
+      <h1>Admin Panel</h1>
+
+      <nav>
+        {/* Admin navigation links */}
+      </nav>
+
+      <Outlet />
+
+    </>
+
+  );
+
+}
+
+export default AdminLayout;
+
+// 27. IMPORTANT THINGS TO REMEMBER
+
+// 1. React Router handles navigation in React applications.
+
+// 2. BrowserRouter enables routing.
+
+// 3. Routes contains Route components.
+
+// 4. Route defines URL and component.
+
+// 5. Link navigates without reloading the page.
+
+// 6. NavLink provides active-state styling.
+
+// 7. Nested routes create parent-child relationships.
+
+// 8. Outlet displays child route content.
+
+// 9. Layout routes share Header, Footer and other UI.
+
+// 10. Index routes display the default child page.
+
+// 11. Dynamic segments use :parameter.
+
+// 12. Optional segments use ?.
+
+// 13. Wildcard routes use *.
+
+// 14. useParams reads URL parameters.
+
+// 15. useNavigate performs programmatic navigation.
+
+// 16. useLocation reads current URL information.
+
+// 17. useSearchParams handles query parameters.
+
+// 18. Navigate redirects users.
+
+// 19. Loaders fetch route data.
+
+// 20. errorElement handles route errors.
+
+// 21. Prefix() is available in the v7 framework route configuration API.
+
+// 22. Protected routes control frontend access, but backend authorization is still necessary.
