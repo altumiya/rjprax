@@ -549,3 +549,427 @@ API + FETCH API + CRUD OPERATIONS IN REACT
 
    NEVER MUTATE REACT STATE DIRECTLY.
 
+                    10. DELETE DATA
+
+   async function deleteUser(id) {
+
+       try {
+
+           const response = await fetch(
+               `http://localhost:8000/api/users/${id}`,
+               {
+                   method: "DELETE"
+               }
+           );
+
+           if (!response.ok) {
+               throw new Error("Delete failed");
+           }
+
+           // Remove deleted user from React state.
+
+           setUsers(prevUsers =>
+               prevUsers.filter(user => user._id !== id)
+           );
+
+       } catch (error) {
+
+           console.log(error);
+
+       }
+   }
+
+   JSX:
+
+   <button onClick={() => deleteUser(user._id)}>
+       Delete
+   </button>
+
+   filter():
+   - Creates a new array.
+   - Keeps users whose IDs do not match.
+   - Removes the deleted user from the UI.
+
+   IMPORTANT:
+   - Backend deletes the actual database record.
+   - React state update removes it from the screen.
+   - Both operations are different.
+
+
+                11. COMPLETE CRUD MEANING
+
+   CRUD = Four basic database operations.
+
+   CREATE = POST
+   READ   = GET
+   UPDATE = PUT / PATCH
+   DELETE = DELETE
+
+   Example:
+
+   Add User      = CREATE
+   Display Users = READ
+   Edit User     = UPDATE
+   Remove User   = DELETE
+
+   These four operations are used in almost every
+   real-world MERN application.
+
+
+              12. HTTP STATUS CODES
+
+   Status codes tell us what happened to our request.
+
+   200 = OK (Request successful)
+   201 = Created (New data created)
+   204 = No Content (Successful, no response body)
+   400 = Bad Request (Invalid request/data)
+   401 = Unauthorized (Authentication required/invalid)
+   403 = Forbidden (Permission denied)
+   404 = Not Found (Resource or route not found)
+   409 = Conflict (Duplicate or conflicting data)
+   422 = Unprocessable Content (Validation failed)
+   429 = Too Many Requests (Rate limit exceeded)
+   500 = Internal Server Error
+   502 = Bad Gateway
+   503 = Service Unavailable
+
+   IMPORTANT:
+
+   response.ok
+   - Returns true for HTTP status codes 200-299.
+   - Returns false for other HTTP status codes.
+
+   response.status
+   - Gives the actual status code.
+
+   Example:
+
+   if (!response.ok) {
+       console.log(response.status);
+   }
+
+   IMPORTANT:
+   Fetch does NOT automatically throw an error for 404 or 500.
+   You must check response.ok yourself.
+
+
+                  13. ERROR HANDLING
+
+   Three important types of errors:
+
+   1. NETWORK ERROR
+
+      - Server is not running.
+      - Internet connection problem.
+      - Request blocked by CORS.
+      - DNS or connection problem.
+
+      Fetch generally rejects its Promise.
+
+   2. HTTP ERROR
+
+      - 400 Bad Request.
+      - 401 Unauthorized.
+      - 404 Not Found.
+      - 500 Internal Server Error.
+
+      Fetch usually still resolves.
+      Check response.ok or response.status.
+
+   3. JAVASCRIPT ERROR
+
+      - Incorrect variable.
+      - Undefined property.
+      - Incorrect function.
+      - JSON parsing error.
+
+      try/catch helps catch errors.
+
+   EXAMPLE:
+
+   try {
+
+       const response = await fetch(API_URL);
+
+       if (!response.ok) {
+           throw new Error(`HTTP Error: ${response.status}`);
+       }
+
+       const data = await response.json();
+
+   } catch (error) {
+
+       console.log("Something went wrong:", error.message);
+
+   }
+
+   IMPORTANT:
+   try/catch does not automatically detect HTTP errors.
+   We must manually throw an error when response.ok is false.
+
+
+                  14. DEBUGGING API
+
+   When API is not working, check these:
+
+   1. BROWSER CONSOLE
+
+      - Press F12.
+      - Open Console.
+      - Check JavaScript errors.
+
+   2. NETWORK TAB
+
+      - Press F12.
+      - Open Network.
+      - Select Fetch/XHR.
+      - Check API request.
+
+      Check:
+
+      Request URL
+      Request Method
+      Status Code
+      Request Headers
+      Request Payload
+      Response
+      Timing
+
+   3. BACKEND TERMINAL
+
+      - Check Node.js errors.
+      - Check server logs.
+      - Check database errors.
+
+   4. API URL
+
+      - Is the URL correct?
+      - Is the port correct?
+      - Is the backend running?
+      - Is the route correct?
+
+   5. REQUEST METHOD
+
+      - Are you using GET instead of POST?
+      - Is the backend expecting PATCH or PUT?
+
+   6. REQUEST BODY
+
+      - Is JSON.stringify() used?
+      - Are the correct fields being sent?
+
+   7. HEADERS
+
+      - Is Content-Type correct?
+      - Is Authorization token present if required?
+
+   8. BACKEND ROUTE
+
+      - Does the endpoint exist?
+      - Is the route mounted correctly?
+      - Is the controller working?
+
+   9. DATABASE
+
+      - Is MongoDB connected?
+      - Does the document exist?
+      - Is the ID valid?
+
+   10. CORS
+
+      - Is the backend allowing requests from React's origin?
+
+   IMPORTANT:
+   React running on port 5173 and Express running on 8000 are different origins.
+
+   Backend may need CORS configuration.
+
+
+                    15. WHAT IS CORS?
+
+   CORS = Cross-Origin Resource Sharing.
+
+   - Browser security mechanism.
+   - Controls which origins can access a server's resources.
+
+   Example:
+
+   React:
+   http://localhost:5173
+
+   Express:
+   http://localhost:8000
+
+   Different ports = Different origins.
+
+   Backend must allow the React origin.
+
+   EXPRESS EXAMPLE:
+
+   import cors from "cors";
+
+   app.use(cors({
+       origin: "http://localhost:5173"
+   }));
+
+   IMPORTANT:
+   CORS is configured on the BACKEND, not fixed by React.
+
+   Do not use unrestricted CORS in production
+   when your application needs restricted access.
+
+
+                16. REACT ROUTES AND PAGES
+
+   WHAT IS A PAGE?
+
+   - A page is a React component representing a screen.
+   - Example: Home, About, Users, Contact.
+
+   WHAT IS ROUTING?
+
+   - Routing decides which component to display
+     based on the URL.
+
+   Example:
+
+   /             = Home page
+   /about        = About page
+   /users        = Users page
+   /users/10     = Particular user page
+   /users/edit/10 = Edit user page
+
+   React Router handles frontend navigation.
+
+   API routes handle backend data operations.
+
+   VERY IMPORTANT DIFFERENCE:
+
+   FRONTEND ROUTE:
+
+   /users
+
+   - Displays Users.jsx component.
+   - Handles navigation and UI.
+
+   BACKEND API ROUTE:
+
+   /api/users
+
+   - Fetches user data.
+   - Connects to backend logic and database.
+
+   They are NOT the same thing.
+
+
+                17. CONNECT API WITH ROUTER
+
+   Example folder structure:
+
+   src/
+     components/
+       Header.jsx
+       Footer.jsx
+
+     pages/
+       Home.jsx
+       Users.jsx
+       AddUser.jsx
+       EditUser.jsx
+
+     App.jsx
+     main.jsx
+
+   App.jsx:
+
+   import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+   import Home from "./pages/Home";
+   import Users from "./pages/Users";
+   import AddUser from "./pages/AddUser";
+   import EditUser from "./pages/EditUser";
+
+   function App() {
+
+       return (
+
+           <BrowserRouter>
+
+               <Routes>
+
+                   <Route path="/" element={<Home />} />
+
+                   <Route path="/users" element={<Users />} />
+
+                   <Route path="/users/add" element={<AddUser />} />
+
+                   <Route path="/users/edit/:id" element={<EditUser />} />
+
+               </Routes>
+
+           </BrowserRouter>
+
+       );
+
+   }
+
+   export default App;
+
+
+                18. USEPARAMS WITH API
+
+   useParams() reads dynamic values from the URL.
+
+   Example:
+
+   URL:
+   /users/edit/123
+
+   Route:
+
+   <Route path="/users/edit/:id" element={<EditUser />} />
+
+   Inside EditUser.jsx:
+
+   import { useParams } from "react-router-dom";
+
+   const { id } = useParams();
+
+   Now id = "123".
+
+   Use this ID to fetch a particular user.
+
+   EXAMPLE:
+
+   const { id } = useParams();
+
+   useEffect(() => {
+
+       async function getUser() {
+
+           const response = await fetch(
+               `http://localhost:8000/api/users/${id}`
+           );
+
+           if (!response.ok) {
+               throw new Error("User not found");
+           }
+
+           const data = await response.json();
+
+           setName(data.name);
+
+       }
+
+       getUser().catch(error => console.log(error));
+
+   }, [id]);
+
+   IMPORTANT:
+
+   /:id = Dynamic route parameter.
+
+   useParams() = Reads that parameter.
+
+   ${id} = Inserts the ID into API URL.
