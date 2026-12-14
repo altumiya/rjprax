@@ -216,3 +216,206 @@
 // useLoaderData → Reads loader data.
 
 // Data Router feature only.
+
+// 13. ACTIONS & FORMS
+// Action = Handles data-changing operations.
+// Create, update, delete, form submission.
+
+// {
+//   path: "/products",
+//   action: async ({ request }) => {
+//     const data = await request.formData();
+//     return createProduct(data);
+//   }
+// }
+
+// <Form method="post">
+//   <input name="productName" />
+//   <button type="submit">Add</button>
+// </Form>
+
+// Loader → READ data.
+// Action → CHANGE data.
+
+// Successful actions can automatically revalidate affected loader data.
+
+// 14. FETCHER
+
+// useFetcher() = Loads/submits data without navigation.
+
+// const fetcher = useFetcher();
+
+// fetcher.Form → Submit without page navigation.
+// fetcher.state → idle, loading, submitting.
+
+// Useful for:
+// Add to cart, favourites, inline editing.
+
+// Form    → Often used when submission navigates.
+// Fetcher → Submission without navigation.
+
+// 15. LAZY LOADING
+
+// Lazy loading = Loads component code when required.
+
+// import { lazy } from "react";
+
+// const Products = lazy(() => import("./Products"));
+
+// Benefits:
+// Smaller initial bundle.
+// Faster initial loading.
+// Less unnecessary JavaScript.
+
+// Dynamically imported components normally need a default export.
+
+// 16. SUSPENSE
+
+// Suspense = Displays fallback while supported content loads.
+
+// import { lazy, Suspense } from "react";
+
+// const Products = lazy(() => import("./Products"));
+
+// <Suspense fallback={<PageLoader />}>
+//   <Products />
+// </Suspense>
+
+// React.lazy works with Suspense.
+
+// IMPORTANT:
+// Normal useEffect API fetching doesn't automatically activate Suspense.
+
+// 17. LAZY LOADING WITH REACT ROUTER
+
+// React.lazy → Loads React components.
+
+// route.lazy → Loads Data Router route modules.
+
+// {
+//   path: "/products",
+//   lazy: () => import("./features/products/productRoute")
+// }
+
+// Route module can provide: Component, Loader, Action, ErrorBoundary.
+
+// route.lazy is a Data Router feature.
+
+// 18. PENDING UI & LOADING STATES
+
+// useNavigation() → Tracks route navigation/submission.
+
+// navigation.state:
+// idle        → Nothing happening.
+// loading     → Route loading.
+// submitting  → Form submission.
+
+// useFetcher() → Tracks independent fetcher operations.
+
+// Suspense → Waits for supported content/code.
+// useNavigation → Tracks router navigation state.
+
+// 19. SCROLL RESTORATION
+
+// Restores scroll position during navigation.
+
+// Data Router:
+// <ScrollRestoration />
+
+// Useful for product listings and long pages.
+
+// 20. BLOCKING NAVIGATION
+
+// useBlocker() → Prevents navigation when necessary.
+
+// Example:
+// User edits a form and tries leaving without saving.
+
+// Useful for unsaved forms and multi-step processes.
+
+// 21. ROUTE TESTING
+
+// Test:
+// - Correct pages and navigation.
+// - Protected route redirects.
+// - 404 and error boundaries.
+// - Nested routes.
+// - Direct URL access.
+
+// Tools:
+// React Testing Library.
+// MemoryRouter → In-memory routing for testing.
+// createMemoryRouter → Data Router testing.
+
+// 22. DEPLOYMENT & ROUTING
+
+// Problem:
+// /products works internally but refresh returns 404.
+
+// Reason:
+// Hosting server doesn't recognise React routes.
+
+// Solution:
+// Configure SPA fallback/rewrite to serve index.html.
+
+// /api/* → Backend.
+// Other frontend routes → React application.
+
+// Test direct URL access and refresh after deployment.
+
+// 23. BEST PRACTICES
+
+// 1. Organise routes feature-wise.
+// 2. Use nested routes for shared layouts.
+// 3. Use Outlet for child pages.
+// 4. Use index routes for default pages.
+// 5. Use dynamic params for IDs.
+// 6. Use query params for filters/search.
+// 7. Use NavLink for active navigation.
+// 8. Protect routes; verify permissions on backend.
+// 9. Create 404 and root error handling.
+// 10. Keep API and route errors separate.
+// 11. Lazy-load large pages when useful.
+// 12. Provide loading UI.
+// 13. Use loaders/actions when appropriate.
+// 14. Test navigation and deployment.
+// 15. Avoid unnecessary complexity.
+
+
+// 24. IMPORTANT DIFFERENCES
+
+// BrowserRouter   → Enables routing.
+// Routes          → Holds route definitions.
+// Route           → Defines a page.
+// Link            → Navigates.
+// NavLink         → Navigates + active state.
+// useNavigate     → Programmatic navigation.
+// Navigate        → Redirect.
+// useParams       → Reads route parameters.
+// useSearchParams → Reads query parameters.
+// useLocation     → Reads current location.
+// Outlet          → Displays child routes.
+// lazy            → Loads components dynamically.
+// Suspense        → Displays loading fallback.
+// loader          → Fetches route data.
+// action          → Changes route data.
+// useLoaderData   → Reads loader data.
+// useFetcher      → Performs operations without navigation.
+// useNavigation   → Tracks navigation state.
+// errorElement    → Route error fallback.
+// useRouteError   → Reads route error.
+// ScrollRestoration → Restores scroll position.
+
+
+// FINAL SUMMARY
+
+// Routing       → WHERE to go.
+// Grouping      → HOW routes are organised.
+// Outlet        → WHERE child pages appear.
+// Loader        → WHAT data to fetch.
+// Action        → HOW to change data.
+// Fetcher       → Data operations without navigation.
+// Error Boundary → WHAT to show when rendering fails.
+// Lazy Loading  → WHEN component code loads.
+// Suspense      → WHAT to show while waiting.
+// Pending UI    → Shows navigation progress.
