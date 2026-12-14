@@ -952,3 +952,494 @@ export const {
 // - Less code for normal API fetching.
 // - Automatic caching and request management.
 // - Excellent for server data.
+
+
+// 17. LOCAL STORAGE vs SESSION STORAGE vs COOKIES
+
+// These are browser storage mechanisms.
+// Redux itself does NOT permanently save data.
+
+// 1. LOCAL STORAGE:
+// - Saves data even after browser closes.
+// - Remains until manually removed.
+// - Stores strings.
+// - Suitable for non-sensitive preferences or cart data.
+
+// localStorage.setItem("name", "Altaf");
+
+// Get data:
+// localStorage.getItem("name");
+
+// Remove one item:
+// localStorage.removeItem("name");
+
+// Clear everything:
+// localStorage.clear();
+
+// Store objects:
+// localStorage.setItem("cart", JSON.stringify(cart));
+
+// Read objects:
+// const cart = JSON.parse(
+//     localStorage.getItem("cart") || "[]"
+// );
+
+
+// 2. SESSION STORAGE:
+// - Saves data for the current browser tab session.
+// - Generally removed when that tab session ends.
+
+// sessionStorage.setItem("name", "Altaf");
+
+// Get:
+// sessionStorage.getItem("name");
+
+// Remove:
+// sessionStorage.removeItem("name");
+
+// Clear:
+// sessionStorage.clear();
+
+
+// 3. COOKIES:
+// - Small pieces of data stored by the browser.
+// - Can have expiry dates.
+// - Can be sent automatically with matching HTTP requests.
+// - Useful for server-managed authentication.
+
+// document.cookie = "theme=dark; max-age=3600; path=/";
+
+// IMPORTANT COOKIE OPTIONS:
+
+// HttpOnly:
+// - JavaScript cannot read the cookie.
+// - Set by the server.
+
+// Secure:
+// - Cookie sent only over HTTPS.
+
+// SameSite:
+// - Helps control cross-site cookie requests.
+
+// For authentication, prefer server-set HttpOnly, Secure and appropriate SameSite cookies.
+
+// Never store passwords or sensitive authentication tokens in localStorage just for convenience.
+
+
+// 18. PERSIST REDUX DATA (SAVE AFTER REFRESH)
+
+// Problem:
+// Redux state normally resets after refreshing the page.
+
+// Solution:
+// Save selected Redux data in browser storage.
+
+// OPTION A: MANUAL LOCAL STORAGE PERSISTENCE
+// - Save data using store.subscribe().
+// - Read initial data before creating the store.
+
+// Example concept:
+
+// const savedCart = JSON.parse(
+//     localStorage.getItem("cart") || "[]"
+// );
+
+// Use savedCart as initialState in cartSlice.
+
+// After creating store:
+
+// store.subscribe(() => {
+
+//     const cart = store.getState().cart;
+
+//     localStorage.setItem(
+//         "cart",
+//         JSON.stringify(cart)
+//     );
+
+// });
+
+// This saves the cart whenever Redux state changes.
+
+// IMPORTANT:
+// - Persist only the state you actually need.
+// - Avoid saving loading/error states unnecessarily.
+// - Validate stored data before trusting it.
+
+
+// OPTION B: REDUX-PERSIST
+// - A library that automatically persists selected Redux state.
+// - Supports localStorage and sessionStorage.
+
+// Install:
+// npm install redux-persist
+
+// store.js:
+
+import { configureStore, combineReducers } from "@reduxjs/toolkit";
+
+import {
+    persistReducer,
+    persistStore
+} from "redux-persist";
+
+import storage from "redux-persist/lib/storage";
+// Default storage = localStorage.
+
+// For sessionStorage:
+// import storageSession from
+// "redux-persist/lib/storage/session";
+
+const rootReducer = combineReducers({
+
+    cart: cartReducer,
+    products: productReducer
+
+});
+
+const persistConfig = {
+
+    key: "root",
+
+    storage,
+
+    // Persist only selected reducers.
+
+    whitelist: ["cart"]
+
+};
+
+const persistedReducer = persistReducer(
+    persistConfig,
+    rootReducer
+);
+
+export const store = configureStore({
+
+    reducer: persistedReducer,
+
+    middleware: (getDefaultMiddleware) =>
+
+        getDefaultMiddleware({
+
+            serializableCheck: {
+
+                // Redux Persist uses these special actions.
+
+                ignoredActions: [
+                    "persist/PERSIST",
+                    "persist/REHYDRATE",
+                    "persist/PAUSE",
+                    "persist/PURGE",
+                    "persist/REGISTER",
+                    "persist/FLUSH",
+                    "persist/REHYDRATE"
+                ]
+
+            }
+
+        })
+
+});
+
+export const persistor = persistStore(store);
+
+// main.jsx:
+
+import { PersistGate } from "redux-persist/integration/react";
+
+import { store, persistor } from "./app/store";
+
+<Provider store={store}>
+
+    <PersistGate loading={null} persistor={persistor}>
+
+        <App />
+
+    </PersistGate>
+
+</Provider>
+
+// PersistGate waits until saved Redux data is restored.
+
+// PURGE PERSISTED DATA:
+
+// import { persistor } from "./app/store";
+
+// await persistor.purge();
+
+// Removes persisted storage data.
+// It does not automatically reset every live Redux state.
+// Dispatch reset actions too when necessary.
+
+// 19. CLEAR DATA: DIFFERENT TYPES
+
+// Clear one item:
+// dispatch(removeItem(id));
+
+// Clear entire cart:
+// dispatch(clearCart());
+
+// Clear wishlist:
+// dispatch(clearWishlist());
+
+// Clear products:
+// dispatch(clearProducts());
+
+// Clear localStorage completely:
+// localStorage.clear();
+
+// Clear sessionStorage completely:
+// sessionStorage.clear();
+
+// Clear persisted Redux storage:
+// await persistor.purge();
+
+// IMPORTANT:
+// Clearing Redux state and clearing browser storage are two different operations.
+
+// If you clear Redux but persisted data remains, old data might return after refreshing.
+
+// For logout:
+// 1. Dispatch logout/reset actions.
+// 2. Clear user-specific persisted data.
+// 3. Clear server authentication session/cookie through the appropriate logout API.
+// 4. Navigate to login page.
+
+// Never clear all browser storage unnecessarily; other application preferences may be stored there.
+
+// 20. REACT ROUTER + REDUX TOOLKIT
+
+// Install:
+// npm install react-router-dom
+
+// App.jsx:
+
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Link
+} from "react-router-dom";
+
+import Home from "./pages/Home";
+import Products from "./pages/Products";
+import Cart from "./pages/Cart";
+
+function App() {
+
+    return (
+
+        <BrowserRouter>
+
+            <nav>
+
+                <Link to="/">Home</Link>
+
+                <Link to="/products">Products</Link>
+
+                <Link to="/cart">Cart</Link>
+
+            </nav>
+
+            <Routes>
+
+                <Route path="/" element={<Home />} />
+
+                <Route
+                    path="/products"
+                    element={<Products />}
+                />
+
+                <Route
+                    path="/cart"
+                    element={<Cart />}
+                />
+
+            </Routes>
+
+        </BrowserRouter>
+
+    );
+
+}
+
+// IMPORTANT:
+// React Router = Controls pages/navigation.
+// Redux Toolkit = Manages shared application data.
+
+// They work together but have different responsibilities.
+
+// 21. IMPORTANT REDUX CONCEPTS
+
+// PAYLOAD:
+// Data sent with an action.
+
+// dispatch(addToCart(product));
+
+// product becomes action.payload.
+
+// IMMUTABILITY:
+// Redux state should not be directly modified outside reducers.
+// RTK uses Immer to make reducer updates easier.
+
+// SELECTOR:
+// Reads particular data from the Redux store.
+
+// const items = useSelector(state => state.cart.items);
+
+// MULTIPLE SLICES:
+// Separate application features into separate slices.
+
+// COMBINEREDUCERS:
+// Combines multiple reducers into one root reducer.
+// configureStore can also do this automatically.
+
+// REDUX DEVTOOLS:
+// Browser extension to inspect:
+// - Current state.
+// - Previous state.
+// - Dispatched actions.
+// - State changes.
+// - Action history.
+
+// THUNK:
+// Middleware functionality that allows asynchronous logic such as API requests.
+
+// MIDDLEWARE:
+// Runs between dispatching an action and reaching reducers.
+
+// 22. COMMON MISTAKES
+
+// 1. Forgetting <Provider store={store}>.
+//    useSelector/useDispatch will not work.
+
+// 2. Forgetting to add a reducer to configureStore.
+//    State will be undefined.
+
+// 3. Using state.cart.items when slice is registered as products.
+//    Always follow the store structure.
+
+// 4. Forgetting to export slice actions.
+
+// 5. Forgetting to dispatch an action.
+//    dispatch(addToCart(product));
+
+// 6. Forgetting key when using map().
+//    key={product.id}
+
+// 7. Forgetting response.ok with fetch().
+//    HTTP errors do not automatically reject fetch.
+
+// 8. Forgetting loading and error states for async requests.
+
+// 9. Storing sensitive tokens in localStorage.
+
+// 10. Saving unnecessary data in Redux.
+
+// 11. Using Redux for every small input field.
+//     Local state is often better.
+
+// 12. Returning a new state AND mutating state in the same
+//     RTK reducer. Choose one approach.
+
+// 13. Forgetting to recalculate derived values.
+//     Prefer calculating totals with selectors when possible.
+
+// 14. Forgetting to reset user-specific data on logout.
+
+// 23. FINAL REVISION: COMPLETE FLOW
+
+// SETUP:
+// Install Redux Toolkit and React Redux.
+
+// STORE:
+// Create configureStore().
+
+// SLICE:
+// Create createSlice() with initialState and reducers.
+
+// PROVIDER:
+// Wrap React application with <Provider store={store}/>.
+
+// READ:
+// useSelector(state => state.cart.items);
+
+// UPDATE:
+// useDispatch();
+// dispatch(addToCart(product));
+
+// API:
+// createAsyncThunk() OR RTK Query.
+
+// ASYNC THUNK:
+// pending -> fulfilled -> rejected.
+
+// EXTRA REDUCERS:
+// Handle asynchronous actions.
+
+// PERSISTENCE:
+// localStorage / sessionStorage / redux-persist.
+
+// CLEAR:
+// Dispatch reset actions and clear persisted data
+// when required.
+
+// ROUTING:
+// React Router handles pages.
+
+// UI:
+// Components read Redux data and display updated results.
+
+// 24. MOST IMPORTANT DIFFERENCES (QUICK REVISION)
+
+// useState:
+// Local component state.
+
+// Context API:
+// Shares data across components.
+
+// Redux:
+// Central state management.
+
+// Redux Toolkit:
+// Simplifies Redux implementation.
+
+// configureStore:
+// Creates the Redux store.
+
+// createSlice:
+// Creates reducers and action creators.
+
+// createAsyncThunk:
+// Handles asynchronous logic.
+
+// extraReducers:
+// Handles external actions, especially async thunk states.
+
+// useSelector:
+// Reads Redux state.
+
+// useDispatch:
+// Sends Redux actions.
+
+// Provider:
+// Connects Redux store to React.
+
+// RTK Query:
+// Fetches, caches and manages API data.
+
+// React Router:
+// Handles navigation and pages.
+
+// localStorage:
+// Persistent browser storage.
+
+// sessionStorage:
+// Tab-session browser storage.
+
+// Cookies:
+// Browser-managed data that can be sent with requests.
+
+// redux-persist:
+// Automatically saves and restores selected Redux state.
