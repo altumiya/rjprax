@@ -1282,6 +1282,7 @@ function App() {
 // IMMUTABILITY:
 // Redux state should not be directly modified outside reducers.
 // RTK uses Immer to make reducer updates easier.
+// Immer is a library used by Redux Toolkit that allows us to write mutable-looking code while automatically maintaining immutable state.
 
 // SELECTOR:
 // Reads particular data from the Redux store.
