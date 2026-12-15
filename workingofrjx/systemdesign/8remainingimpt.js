@@ -304,3 +304,188 @@
 // Unit = Individual functionality.
 // Integration = Connected functionalities.
 // E2E = Complete application flow.
+
+// 8. CI/CD ARCHITECTURE
+
+// WHAT?
+// CI/CD automates testing, building and deploying applications.
+
+// CI = Continuous Integration.
+
+// Developer pushes code to GitHub.
+//       |
+//       v
+// Automated tests run.
+//       |
+//       v
+// Build application.
+//       |
+//       v
+// Check whether everything works.
+
+// CD = Continuous Delivery / Deployment.
+
+// After successful checks:
+// Application is prepared for deployment or automatically deployed.
+
+// EXAMPLE:
+// Developer pushes code to GitHub.
+// GitHub Actions runs tests and builds React application.
+// Successful build is deployed to hosting.
+
+// TOOLS:
+// GitHub Actions, Jenkins, GitLab CI/CD.
+
+// WHY?
+// - Reduce manual work.
+// - Catch errors early.
+// - Faster releases.
+// - Consistent deployment.
+
+// 9. ACCESSIBILITY (A11Y)
+
+// WHAT?
+// Making applications usable by people with different abilities and assistive technologies.
+
+// IMPORTANT PRACTICES:
+
+// 1. Use semantic HTML.
+
+// GOOD:
+// <button>Submit</button>
+
+// BAD:
+// <div onClick={submit}>Submit</div>
+
+// 2. Add labels to inputs.
+
+// <label htmlFor="email">Email</label>
+// <input id="email" type="email" />
+
+// 3. Add alt text to meaningful images.
+
+// <img src="product.jpg" alt="Black leather bag" />
+
+// 4. Support keyboard navigation.
+
+// 5. Maintain sufficient color contrast.
+
+// 6. Use ARIA attributes when necessary.
+
+// WHY?
+// Better usability, accessibility and application quality.
+
+// 10. ERROR MONITORING & LOGGING
+
+// WHAT?
+// Monitoring helps identify errors occurring in production.
+
+// EXAMPLE:
+
+// User reports that checkout is not working.
+
+// Error monitoring helps developers identify:
+// - What error occurred.
+// - Which page caused it.
+// - Which operation failed.
+// - Relevant debugging information.
+
+// TOOLS:
+// Sentry, LogRocket.
+
+// IMPORTANT:
+// - Never log passwords or sensitive tokens.
+// - Show user-friendly error messages.
+// - Keep detailed debugging information in secure logs.
+
+// React Error Boundary:
+// Catches errors during rendering in child components.
+
+// API error handling:
+// Handles failed network requests and server responses.
+
+// IMPORTANT:
+// Error boundaries do not catch every error, such as ordinary asynchronous errors or event-handler errors.
+
+// 11. FRONTEND SECURITY
+
+// IMPORTANT SECURITY PRACTICES:
+
+// 1. XSS:
+// Cross-Site Scripting.
+// Prevent untrusted JavaScript/HTML from executing.
+
+// React escapes normal text automatically. Be careful with dangerouslySetInnerHTML.
+
+// 2. CSRF:
+// Cross-Site Request Forgery. Protect cookie-authenticated requests.
+
+// 3. HTTPS:
+// Encrypt communication between browser and server.
+
+// 4. INPUT VALIDATION:
+// Validate user input on frontend AND backend.
+
+// 5. AUTHORIZATION:
+// Backend must verify user permissions.
+
+// 6. SECRET MANAGEMENT:
+// Never expose private API keys or secrets in React.
+
+// 7. DEPENDENCY SECURITY:
+// Regularly check and update vulnerable packages.
+
+// 12. DEPLOYMENT ARCHITECTURE
+
+// WHAT?
+// Deployment means making the application available to users.
+
+// BASIC FLOW:
+
+// React source code
+//       |
+//       v
+// npm run build
+//       |
+//       v
+// Production build (dist folder in Vite)
+//       |
+//       v
+// Hosting platform
+//       |
+//       v
+// Users access application.
+
+// EXAMPLES OF HOSTING:
+// Vercel, Netlify, Hostinger.
+
+// IMPORTANT:
+
+// - Configure production environment variables.
+// - Configure domain and HTTPS.
+// - Configure React Router fallback to index.html
+//   for SPA routes.
+// - Configure backend API URL.
+// - Use proper CORS settings on the backend.
+// - Test the production build.
+
+// FINAL QUICK REVISION
+
+// MICROFRONTEND = Multiple independently developed frontends.
+// NORMALIZATION = Store related data in a flat structure.
+// CACHING = Reuse previously fetched data.
+// DEPENDENCY INJECTION = Provide dependencies from outside.
+// AUTHENTICATION = Verify user identity.
+// AUTHORIZATION = Verify user permissions.
+// MEMOIZATION = Reuse previously calculated results.
+// VIRTUALIZATION = Render only visible list items.
+// DEBOUNCING = Execute after user stops an action.
+// THROTTLING = Limit execution frequency.
+// UNIT TEST = Test individual functionality.
+// INTEGRATION TEST = Test connected modules.
+// E2E TEST = Test complete user journeys.
+// CI/CD = Automate testing, building and deployment.
+// ACCESSIBILITY = Make applications usable by everyone.
+// MONITORING = Track production errors.
+// SECURITY = Protect application and user data.
+// DEPLOYMENT = Make application available to users.
