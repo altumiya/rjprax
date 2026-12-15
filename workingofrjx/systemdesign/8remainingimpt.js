@@ -489,3 +489,93 @@
 // MONITORING = Track production errors.
 // SECURITY = Protect application and user data.
 // DEPLOYMENT = Make application available to users.
+
+// REACT RECONCILIATION
+
+// WHAT?
+// Reconciliation is the process React uses to compare the previous UI tree with the new UI tree.
+
+// WHY?
+// To identify what changed and update only the necessary parts of the DOM instead of rebuilding everything.
+
+// HOW IT WORKS:
+// 1. State or props change.
+// 2. React renders the component again.
+// 3. React compares the new element tree with the previous tree.
+// 4. Reconciliation identifies necessary changes.
+// 5. Commit phase applies those changes to the DOM.
+
+// EXAMPLE: RECONCILIATION WITH STATE AND KEYS
+
+function FruitList() {
+  const [fruits, setFruits] = useState([
+    { id: 1, name: "Apple" },
+    { id: 2, name: "Banana" }
+  ]);
+
+  function addFruit() {
+    setFruits(prev => [
+      { id: 3, name: "Mango" },
+      ...prev
+    ]);
+  }
+
+  return (
+    <>
+      <button onClick={addFruit}>Add Fruit</button>
+
+      {fruits.map(fruit => (
+        <h2 key={fruit.id}>{fruit.name}</h2>
+      ))}
+    </>
+  );
+}
+
+// BEFORE:
+// Apple, Banana
+
+// AFTER:
+// Mango, Apple, Banana
+
+// WHAT DOES REACT DO?
+// 1. Renders the new element tree.
+// 2. Compares it with the previous tree.
+// 3. Uses keys to identify existing list elements.
+// 4. Identifies Mango as a new element.
+// 5. Commits the necessary DOM changes.
+
+// Existing Apple and Banana elements retain their identity.
+
+// IMPORTANT RECONCILIATION RULES
+
+// 1. SAME ELEMENT TYPE:
+// React generally reuses the existing element/component and updates changed properties.
+
+// 2. DIFFERENT ELEMENT TYPE:
+// React replaces the old component and resets its subtree.
+
+// Example:
+// <Profile /> changes to <Login />.
+// Different component types = Old component unmounts, new component mounts.
+
+// 3. KEYS:
+// Help React identify list elements between renders. Stable keys help preserve the correct component identity.
+
+// 4. STATE PRESERVATION:
+// State is preserved when component type, position and key identify the same component in the UI tree.
+// Changing its key can reset its state.
+
+// RENDERING VS RECONCILIATION VS COMMIT
+
+// RENDER:
+// React calculates the next UI.
+
+// RECONCILIATION:
+// React determines what changed between UI trees.
+
+// COMMIT:
+// React applies necessary changes to the DOM.
+
+// REMEMBER:
+// Reconciliation helps React update the UI efficiently.
+// It does NOT mean React recreates the entire DOM after every state or props change.
