@@ -621,3 +621,54 @@ setUser(prev => prev);
 // Same values do not mean same object reference.
 // React compares references, not object contents.
 // This applies to objects and arrays stored in useState.
+
+// WHY REACT STATE PRINTS THE OLD VALUE AFTER setState()
+
+// WHAT?
+// React state is a snapshot of the current render.
+// Calling setState() does NOT immediately change the state variable inside the currently running function.
+
+// EXAMPLE:
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  function updateCount() {
+    setCount(5);
+
+    console.log(count); // 0 (OLD VALUE)
+  }
+
+  return <button onClick={updateCount}>Update</button>;
+}
+
+// WHY?
+// 1. count belongs to the current render (value = 0).
+// 2. setCount(5) requests a state update.
+// 3. React schedules a re-render.
+// 4. React updates the state for the next render.
+// 5. The next render gets count = 5.
+
+// IMPORTANT:
+// State is NOT updated immediately inside the current function.
+// React schedules updates and may batch multiple updates.
+// It is not simply a matter of React taking time to reassign.
+
+// HOW TO SEE THE UPDATED VALUE?
+
+useEffect(() => {
+  console.log(count);
+}, [count]);
+
+// useEffect runs after React commits the updated render. It logs the updated count when count changes.
+
+// FUNCTIONAL UPDATE:
+
+setCount(prev => prev + 1);
+
+// Uses the previous state to calculate the next state. Useful when the new state depends on the previous state.
+
+// REMEMBER:
+// setState() = Requests an update.
+// Current state variable = Remains unchanged in that render.
+// Next render = Receives the updated state.
