@@ -986,3 +986,33 @@ useEffect(() => {
 // useEffect:
 // Synchronize with external systems after commit.
 
+// useEffect compares dependencies using reference equality (Object.is).
+// Objects get a new reference on every render, even if their values are identical.
+// This can repeatedly trigger useEffect and cause infinite loops.
+// FIX: Move the object inside useEffect or useMemo to stabilize its reference.
+// Prefer primitive dependencies whenever possible.
+
+// ❌ OBJECT DEPENDENCY TRAP
+
+const user = { name: "Altaf" };
+
+useEffect(() => {
+    console.log("Effect runs");
+}, [user]);
+
+// Every render creates a NEW object reference.
+// React detects a changed dependency and runs useEffect again.
+
+// ✅ FIX 1: Use primitive dependencies
+
+useEffect(() => {
+    console.log("Effect runs");
+}, [user.name]);
+
+// ✅ FIX 2: Use useMemo to stabilize object reference
+
+const user = useMemo(() => ({ name: "Altaf" }), []);
+
+useEffect(() => {
+    console.log("Effect runs");
+}, [user]);
