@@ -1016,3 +1016,30 @@ const user = useMemo(() => ({ name: "Altaf" }), []);
 useEffect(() => {
     console.log("Effect runs");
 }, [user]);
+
+// WHY DOES useEffect RUN TWICE?
+
+useEffect(() => {
+    console.log("Effect executed");
+
+    return () => {
+        console.log("Cleanup executed");
+    };
+}, []);
+
+// In React Strict Mode (development):
+// 1. Effect runs.
+// 2. Cleanup runs.
+// 3. Effect runs again.
+
+// WHY?
+// React checks whether your Effect handles setup and cleanup correctly and helps detect potential bugs.
+
+// IMPORTANT:
+// - Happens in development with Strict Mode.
+// - Does NOT happen this way in production.
+// - It is intentional React behaviour.
+
+// FIX?
+// Don't remove StrictMode just to avoid double execution.
+// Write proper cleanup logic and make Effects safe to rerun.
