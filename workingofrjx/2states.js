@@ -569,7 +569,6 @@ function Counter() {
 // 3. Promises.
 // 4. Native event handlers.
 
-
 // IMPORTANT: MULTIPLE UPDATES TO SAME STATE
 
 // WRONG:
@@ -595,3 +594,30 @@ setCount(prev => prev + 1);
 // REMEMBER:
 // Batching = Groups updates to reduce re-renders.
 // Functional updater = Safely calculates state from previous state.
+
+// WHY setState({}) CAN CAUSE A RE-RENDER
+// In useState, React compares the new state with the old state using Object.is().
+
+// EXAMPLE:
+const [user, setUser] = useState({});
+
+setUser({});
+
+// WHY RE-RENDER?
+// {} creates a NEW object in memory.
+// Old object and new object have different references.
+// Object.is(oldObject, newObject) returns false.
+// Therefore, React schedules a re-render.
+
+// IMPORTANT:
+
+setUser(prev => prev);
+
+// Returns the SAME object reference.
+// Object.is(oldState, newState) returns true.
+// React can skip the re-render.
+
+// REMEMBER:
+// Same values do not mean same object reference.
+// React compares references, not object contents.
+// This applies to objects and arrays stored in useState.
