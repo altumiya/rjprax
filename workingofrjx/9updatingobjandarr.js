@@ -638,3 +638,63 @@ FINAL GOLDEN RULE
 
 // NEVER MUTATE REACT STATE DIRECTLY.
 */
+
+// KEYS IN REACT (LIST RENDERING)
+// WHAT?
+// key is a special prop used when rendering lists with map().
+// It helps React uniquely identify each element between renders.
+
+// EXAMPLE:
+
+const fruits = [
+  { id: 1, name: "Apple" },
+  { id: 2, name: "Banana" },
+  { id: 3, name: "Mango" }
+];
+
+function FruitList() {
+  return (
+    <>
+      {fruits.map(fruit => (
+        <h2 key={fruit.id}>{fruit.name}</h2>
+      ))}
+    </>
+  );
+}
+
+// WHY KEY?
+// Helps React identify which elements are:
+// 1. New (added).
+// 2. Removed.
+// 3. Updated.
+// 4. Moved.
+
+// HOW?
+// React compares keys between renders.
+// Stable keys help React track the same elements and update the DOM efficiently.
+
+// WITHOUT KEY:
+// React shows a warning: Each child in a list should have a unique "key" prop.
+
+// KEY RULES:
+// 1. Keys must be unique among siblings.
+// 2. Keys should remain stable between renders.
+// 3. Prefer unique database IDs.
+// 4. Avoid array index if list items can be added, removed or reordered.
+// 5. Do not generate random keys during rendering.
+// 6. key is NOT available as a normal component prop.
+
+// IMPORTANT:
+// key is a JSX attribute, NOT an argument of map().
+
+// map() callback arguments:
+// map((item, index, array) => {})
+
+// KEY VS INDEX:
+// <h2 key={fruit.id}>{fruit.name}</h2>
+
+// key={fruit.id} = Identifies the rendered element.
+// index = Position of an item in the array.
+
+// REMEMBER:
+// key helps React's reconciliation process identify elements between renders and update the UI correctly.
