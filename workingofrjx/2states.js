@@ -540,3 +540,58 @@ setItems(items.map((item) =>
 // 2. Value is only used for a temporary calculation.
 // 3. Value can be calculated directly from existing props or state without needing separate storage.
 // Avoid unnecessary state.
+
+// BATCH STATE UPDATES
+
+// WHAT?
+// React groups multiple state updates together and performs fewer re-renders instead of re-rendering after every update.
+
+// EXAMPLE:
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  const [name, setName] = useState("John");
+
+  function updateData() {
+    setCount(10);
+    setName("Alex");
+
+    // React batches both updates and normally renders once.
+  }
+
+  return <button onClick={updateData}>Update</button>;
+}
+
+// AUTOMATIC BATCHING:
+// React 18+ automatically batches updates in:
+// 1. React event handlers.
+// 2. setTimeout.
+// 3. Promises.
+// 4. Native event handlers.
+
+
+// IMPORTANT: MULTIPLE UPDATES TO SAME STATE
+
+// WRONG:
+setCount(count + 1);
+setCount(count + 1);
+setCount(count + 1);
+
+// Result: Only increases by 1.
+
+// WHY?
+// All three use the same old count value.
+
+// CORRECT:
+setCount(prev => prev + 1);
+setCount(prev => prev + 1);
+setCount(prev => prev + 1);
+
+// Result: Increases by 3.
+
+// WHY?
+// Each updater receives the latest queued state.
+
+// REMEMBER:
+// Batching = Groups updates to reduce re-renders.
+// Functional updater = Safely calculates state from previous state.
